@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="mn"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjM4NTIyMzAzNjIzNzU5MTgxMSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q0YzU5Njg2ZjllZDhiZmJfbWJ0aV9hbmdsaWluX21hbmxhaWdjaF90b2dsb29tLmh0bWwtODM1In0sImV4cCI6MTc5NjAzMTc0MSwiaWF0IjoxNzk2MDI4MTQxLCJhbGciOiJSUzI1NiJ9.dgHuFSQIeI2BueTcWl-fwP7Uagvi6heUpRrjt11Bw3OVqXO6r8RHsQj3B8UdIjqdfnzMSyRuwjOQ0Niudp3wiqTUoxxsOl8xGffN4Ev-Yc4CaZ5dyPK6A30bd8HcjxGsEEYS0S5BF5UQAngd44SiP61fmfEN_4i9IQ5RzFHBq7AVAxqgeeiS_srPPvtfxEo4OohxCoZrrKZKQOf37TEwQFcZFCJUVGpG95WMLD2LLHkYRoTQPs5gN6NhivB4Gc33MYtBvS5SmpAHHZbazRszVlvnWQBGjtdQGvGDqcsMp_fAZEt6frYCxC9CyNTRGPbds-sdGb7bQ2z1O0c90-8x8w","c_d4c59686f9ed8bfb_mbti_angliin_manlaigch_togloom.html-835")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MBTI Манлайлагчийн Төрөл Тодорхойлох Судалгаа-Тоглоом</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Mongolian -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Mongolian:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Mongolian"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              ink: '#0F172A',
+              slate: '#334155',
+              warm: '#F8F6F1',
+              card: '#FFFFFF',
+              accent: '#1E3A8A',
+              accentSoft: '#EFF6FF',
+              sage: '#0F766E',
+              sageSoft: '#F0FDFA',
+              amber: '#B45309',
+              amberSoft: '#FFFBEB'
+            }
+          },
+          boxShadow: {
+            'studio': '0 14px 34px -14px rgba(15, 23, 42, 0.1), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+            'choice': '0 10px 24px -12px rgba(30, 58, 138, 0.16), 0 2px 6px -1px rgba(15, 23, 42, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F6F1;
+      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans Mongolian', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .choice-btn {
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.992);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", "Noto Sans Mongolian", system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-9{height:2.25rem}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-4{width:1rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-5xl{max-width:64rem}.max-w-sm{max-width:24rem}.max-w-3xl{max-width:48rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-y-3{--tw-translate-y:0.75rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-blue-200\/90{border-color:rgb(191 219 254 / 0.9)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.bg-blue-900{--tw-bg-opacity:1;background-color:rgb(30 58 138 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-teal-400{--tw-bg-opacity:1;background-color:rgb(45 212 191 / var(--tw-bg-opacity, 1))}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-800{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-extrabold{font-weight:800}.leading-\[1\.18\]{line-height:1.18}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-studio{--tw-shadow:0 14px 34px -14px rgba(15, 23, 42, 0.1), 0 2px 6px -1px rgba(15, 23, 42, 0.04);--tw-shadow-colored:0 14px 34px -14px var(--tw-shadow-color), 0 2px 6px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-blue-100 *::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.selection\:text-blue-950 *::selection{--tw-text-opacity:1;color:rgb(23 37 84 / var(--tw-text-opacity, 1))}.selection\:bg-blue-100::selection{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.selection\:text-blue-950::selection{--tw-text-opacity:1;color:rgb(23 37 84 / var(--tw-text-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-950:hover{--tw-bg-opacity:1;background-color:rgb(23 37 84 / var(--tw-bg-opacity, 1))}.hover\:shadow:hover{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:bg-blue-900{--tw-bg-opacity:1;background-color:rgb(30 58 138 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:p-10{padding:2.5rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:py-9{padding-top:2.25rem;padding-bottom:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 768px){.md\:inline-flex{display:inline-flex}.md\:p-12{padding:3rem}.md\:text-\[2\.6rem\]{font-size:2.6rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}}</style></head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
+
+  <!-- Дээд цэс -->
+  <header class="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <button type="button" onclick="goToStart()" class="flex items-center gap-3 text-left group focus:outline-none cursor-pointer min-w-0" title="Эхлэл хуудас руу буцах">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-tight group-hover:bg-blue-900 transition-colors shrink-0">
+          M
+        </div>
+        <div class="min-w-0">
+          <span class="block text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
+            MBTI Манлайлагч • Ангийн Судалгаа-Тоглоом
+          </span>
+          <span class="block text-[11px] text-slate-500 hidden sm:block">
+            8 сценари • 2 сонголт • Багийн хариу үйлдэл
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-badge" class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full hidden md:inline-flex">8 асуулт • 2 сонголт</span>
+        <button type="button" onclick="downloadStandaloneHtml()" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-blue-900 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer" title="Энэ тоглоомыг офлайн ажиллуулах HTML файл болгон татах">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+          </svg>
+          <span>HTML файл татах</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Үндсэн агуулга -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col justify-center">
+    <div id="app-root" class="w-full">
+        <section class="animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-10 md:p-12">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-950 text-xs font-semibold mb-6">
+            <span class="w-2 h-2 rounded-full bg-blue-800"></span>
+            8 СЦЕНАРИ • 2 СОНГОЛТ • БАГИЙН ХАРИУ ҮЙЛДЭЛ
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold text-slate-900 leading-[1.18] tracking-tight mb-4">
+            MBTI Манлайлагчийн Төрөл Тодорхойлох Тоглоом
+          </h1>
+
+          <p class="text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed max-w-3xl mb-8">
+            Асуулт бүр <strong class="font-semibold text-slate-900">2 тэнцвэртэй сонголттой</strong> (Сонголт 1 ба Сонголт 2) бөгөөд сонголт хиймэгц багийн гишүүдийн хариу үйлдэл харагдана.
+          </p>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button type="button" onclick="startGame()" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-slate-900 hover:bg-blue-950 text-white font-semibold text-sm sm:text-base shadow-sm hover:shadow transition-all cursor-pointer">
+                <span>Тоглоом эхлүүлэх (8 асуулт)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+              </button>
+
+              <button type="button" onclick="downloadStandaloneHtml()" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-950 font-semibold text-sm sm:text-base border border-blue-200/90 transition-all cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+                </svg>
+                <span>HTML файл татах</span>
+              </button>
+            </div>
+
+            <span class="text-xs sm:text-sm text-slate-500">
+              Гар дээр <strong class="text-slate-700">1</strong> эсвэл <strong class="text-slate-700">2</strong> товчлуураар сонгоно
+            </span>
+          </div>
+
+          
+          <div class="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <div>
+              <strong class="text-slate-800 font-semibold">Өмнөх үр дүн (Ангийн түүх):</strong> Одоогоор хадгалсан оролдлого алга. Ангийнхан ээлжлэн тоглоход оролдлого бүр энд хадгалагдаж, өмнөх үр дүнтэй зэрэгцүүлэн харах боломжтой болно.
+            </div>
+          </div>
+        
+        </section>
+      </div>
+  </main>
+
+  <!-- Доод хэсэг -->
+  <footer class="w-full border-t border-slate-200/70 bg-white/75 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MBTI Манлайлагчийн Төрөл Тодорхойлох Судалгаа-Тоглоом</span>
+      <span>8 сценари • 16 манлайлагчийн дүр • Ангийн хэлэлцүүлэг ба офлайн тоглоомд тохиромжтой</span>
+    </div>
+  </footer>
+
+  <!-- Мэдэгдлийн самбар -->
+  <div id="toast-box" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 8 ТЭНЦВЭРТЭЙ СЦЕНАРИ АСУУЛТ (2 E/I, 2 S/N, 2 T/F, 2 J/P) & 2 СОНГОЛТ
+    // Гэнэтийн нөхцөл байдалгүй, тодорхой бөгөөд ангийнханд шууд санал хурааж
+    // тоглоход тохиромжтой 2 тэнцвэртэй сонголттой (Сонголт 1 / Сонголт 2).
+    // Сонголт бүрийн дараа багийн гишүүний шуурхай хариу үйлдэл гарна.
+    // =========================================================================
+    const SCENARIOS = [
+      {
+        id: 1,
+        dimension: "E / I",
+        tag: "1. Шинэ багийн гараа (E / I)",
+        title: "Шинэ төслийн багийг анх удаа цуглуулах мөч",
+        prompt: "Та шинэ төслийн багийг ахалж байна. Эхний уулзалтыг хэрхэн эхлүүлэх вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Бүх гишүүдийг нээлттэй ярилцлагад татан оролцуулж, хамтын хэлэлцүүлэг, санал солилцоогоор багийн эрч хүчийг эхлүүлнэ.",
+            scores: { E: 2 },
+            reaction: {
+              member: "Тэмүүлэн",
+              role: "Бизнес шинжээч",
+              quote: "“Бүгд шууд ярилцаад эхэлсэн чинь санаанууд хурдан ундарч, багийн уур амьсгал амь орчихлоо!”",
+              moodNote: "Уур амьсгал: Нээлттэй, эрч хүчтэй",
+              paceNote: "Хандлага: Хамтын яриагаар цэнэглэгдэх"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Эхлээд гишүүн бүртэй тайван, ганцаарчилсан байдлаар байр суурь, бодлыг нь сонсож, эргэцүүлэх орон зай үлдээнэ.",
+            scores: { I: 2 },
+            reaction: {
+              member: "Анар",
+              role: "Ахлах хөгжүүлэгч",
+              quote: "“Хүн бүрийн бодлыг тайван сонсоод, эхлээд дотооддоо тунгаах зай өгсөн нь надад илүү төвлөрөх боломж өглөө.”",
+              moodNote: "Уур амьсгал: Тайван, хүндэтгэлтэй",
+              paceNote: "Хандлага: Тунгааж бодсоны дараа алхах"
+            }
+          }
+        ]
+      },
+      {
+        id: 2,
+        dimension: "E / I",
+        tag: "2. Багийн уур амьсгал (E / I)",
+        title: "Давхар ачааллаас болж багийн уур амьсгал сулрав",
+        prompt: "Ажлын ачааллын дараа багийн уур амьсгал хөндийрч, идэвх суларсан үед та ямар аргаар сэргээх вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Хамтын хөгжилтэй уулзалт эсвэл нээлттэй яриа өрнүүлж, багийнхныг хооронд нь холбон нийт эрч хүчийг сэргээнэ.",
+            scores: { E: 2 },
+            reaction: {
+              member: "Мөнхөө",
+              role: "Бүтээгдэхүүний дизайнер",
+              quote: "“Хамтдаа инээж, ярилцаад суусан чинь ядаргаа түр мартагдаж, дахиад хамт зүтгэх урам орлоо!”",
+              moodNote: "Уур амьсгал: Цоглог, нэгдмэл",
+              paceNote: "Хандлага: Гадаад хамтын идэвхжүүлэлт"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Хүн бүрд өөрийн хэмнэлээр амсхийж бодох орон зай өгөөд, шаардлагатай хүнтэй нь чимээгүй, гүнзгий ярилцаж дэмжинэ.",
+            scores: { I: 2 },
+            reaction: {
+              member: "Сарнай",
+              role: "Төслийн зохицуулагч",
+              quote: "“Хэт олон хурал хийлгүй, тухтай ярилцаад авах боломж өгсөн нь сэтгэл санааг үнэхээр тайвшрууллаа.”",
+              moodNote: "Уур амьсгал: Зөөлөн, сэтгэл зүйн хувьд амар",
+              paceNote: "Хандлага: Дотоод тэнцвэрийг хадгалах"
+            }
+          }
+        ]
+      },
+      {
+        id: 3,
+        dimension: "S / N",
+        tag: "3. Төсөв ба нөөц (S / N)",
+        title: "Төсөв, нөөц хязгаарлагдмал үеийн шийдвэр",
+        prompt: "Хязгаарлагдмал төсөв, нөөцтэй нөхцөлд та юунд илүү тулгуурлан шийдвэр гаргах вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Одоо байгаа бодит баримт, зардал, өмнөх туршлагад тулгуурлан хамгийн найдвартай, бодитой алхмуудыг барина.",
+            scores: { S: 2 },
+            reaction: {
+              member: "Сарнай",
+              role: "Төслийн зохицуулагч",
+              quote: "“Бодит тоо баримт, нөөцөө харж тооцоолсон нь хэн ч зөрүүтэй төсөөлөхгүй тодорхой болголоо.”",
+              moodNote: "Уур амьсгал: Бодитой, найдвартай",
+              paceNote: "Хандлага: Баримт ба туршлагад суурилсан"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Урт хугацааны ирээдүйн боломж, шинэ түншлэл, бүтээлч гарцыг харж, хязгаарлалтыг шинэ чиглэл нээх боломж болгоно.",
+            scores: { N: 2 },
+            reaction: {
+              member: "Тэмүүлэн",
+              role: "Бизнес шинжээч",
+              quote: "“Зөвхөн өнөөдрийн зардал биш, дараагийн шатанд нээгдэх шинэ боломжийг харсан нь сонирхолтой байна!”",
+              moodNote: "Уур амьсгал: Алсын хараатай, шинэлэг",
+              paceNote: "Хандлага: Ирээдүйн боломж ба загварт суурилсан"
+            }
+          }
+        ]
+      },
+      {
+        id: 4,
+        dimension: "S / N",
+        tag: "4. Санал зөрөлдсөн хувилбарууд (S / N)",
+        title: "Хоёр өөр чиглэлийн саналаас сонгох мөч",
+        prompt: "Багийнхан бүтээгдэхүүнийг хөгжүүлэх хоёр өөр санал дэвшүүлжээ. Та аль чиглэлийг илүүд үзэх вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Одоогийн хэрэглэгчийн бодит хэрэгцээ, алхам бүрийн тодорхой гүйцэтгэл, шууд хэмжигдэх үр дүнг чухалчилна.",
+            scores: { S: 2 },
+            reaction: {
+              member: "Анар",
+              role: "Ахлах хөгжүүлэгч",
+              quote: "“Яг одоо хэрэглэгчид юу хэрэгтэй байгаа болон ямар алхмаар хийх нь тодорхой байгаа нь ажилд амар байна.”",
+              moodNote: "Уур амьсгал: Тодорхой, практик",
+              paceNote: "Хандлага: Одоогийн бодит байдалд төвлөрөх"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Цаашдын өсөлт, шинэ зах зээлийн чиг хандлага, санаануудын урт хугацааны утга учрыг голлон үнэлнэ.",
+            scores: { N: 2 },
+            reaction: {
+              member: "Мөнхөө",
+              role: "Бүтээгдэхүүний дизайнер",
+              quote: "“Ирээдүйд ямар дүр зураг руу очих вэ гэдгийг түрүүлж харсан нь дизайны өнгө төрхөд ч шинэ санаа өглөө.”",
+              moodNote: "Уур амьсгал: Бүтээлч, ирээдүй рүү харсан",
+              paceNote: "Хандлага: Том зураглал ба шинэ санаанд төвлөрөх"
+            }
+          }
+        ]
+      },
+      {
+        id: 5,
+        dimension: "T / F",
+        tag: "5. Хугацаа алдах эрсдэл (T / F)",
+        title: "Төслийн хугацаа тулгарч, ачаалал нэмэгдсэн үе",
+        prompt: "Төслийн хугацаа тулгарсан үед та аль талыг нэн тэргүүнд барьж шийдвэр гаргах вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Логик дараалал, зорилгын үр ашиг, бодит үр дүнг тэргүүнд тавьж, шаардлагатай шаардлагыг тодорхой хэлнэ.",
+            scores: { T: 2 },
+            reaction: {
+              member: "Тэмүүлэн",
+              role: "Бизнес шинжээч",
+              quote: "“Эргэлзээгүй, тодорхой логикоор ажлын дарааллыг заагласан нь хугацаанд багтаахад шууд нөлөөллөө.”",
+              moodNote: "Уур амьсгал: Шийдэмгий, логиктой",
+              paceNote: "Хандлага: Үр дүн ба логик зарчим"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Багийн гишүүдийн сэтгэл санаа, харилцааны уялдаа, ачааллын тэнцвэрийг тэргүүнд тавьж, уур амьсгалыг хамгаална.",
+            scores: { F: 2 },
+            reaction: {
+              member: "Мөнхөө",
+              role: "Бүтээгдэхүүний дизайнер",
+              quote: "“Хүн бүрийн сэтгэл санаа, харилцааг харгалзсан болохоор яаран сандралгүйгээр хамтдаа урагшиллаа.”",
+              moodNote: "Уур амьсгал: Эв найртай, халамжтай",
+              paceNote: "Хандлага: Хүмүүсийн уялдаа ба үнэ цэн"
+            }
+          }
+        ]
+      },
+      {
+        id: 6,
+        dimension: "T / F",
+        tag: "6. Санал зөрөлдөөнийг шийдвэрлэх (T / F)",
+        title: "Багийн хоёр гишүүний хооронд санал зөрөлдөв",
+        prompt: "Хоёр гишүүн ажлын арга барил дээр санал зөрөлдсөн үед та хэрхэн хандах вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Хувийн мэдрэмжээс илүү баримт, дүрэм, зорилгод нийцэх эсэхийг шударгаар харьцуулж тодорхой дүгнэлт хийнэ.",
+            scores: { T: 2 },
+            reaction: {
+              member: "Анар",
+              role: "Ахлах хөгжүүлэгч",
+              quote: "“Хэнийг ч өмөөрөлгүй, зөвхөн ажил болон логик үндэслэлээр дүгнэсэн нь шударга бөгөөд ойлгомжтой байлаа.”",
+              moodNote: "Уур амьсгал: Шударга, бодитой",
+              paceNote: "Хандлага: Зарчим ба шинжилгээ"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Хоёр талын сэтгэл зүй, санаа зовж буй зүйлийг сонсож, уур амьсгалыг зөөлрүүлэн хамтын ойлголцолд хүрэхийг хичээнэ.",
+            scores: { F: 2 },
+            reaction: {
+              member: "Сарнай",
+              role: "Төслийн зохицуулагч",
+              quote: "“Хоёр талын сэтгэл санааг зөөлрүүлж, хоорондоо ойлголцох гүүр тавьсан нь багийн уур амьсгалыг аварлаа.”",
+              moodNote: "Уур амьсгал: Итгэлцэлтэй, зөөлөн",
+              paceNote: "Хандлага: Зөвшилцөл ба сэтгэл зүйн уялдаа"
+            }
+          }
+        ]
+      },
+      {
+        id: 7,
+        dimension: "J / P",
+        tag: "7. Төлөвлөлт ба зохион байгуулалт (J / P)",
+        title: "Төслийн явцын хуваарь, дэг журам",
+        prompt: "Төслийн өдөр тутмын ажлын явцыг та ямар байдлаар зохион байгуулахыг илүүд үзэх вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Тодорхой төлөвлөгөө, хугацаа, үүрэг хуваарилалт гаргаж, төлөвлөсөн дарааллаар тогтвортой урагшилна.",
+            scores: { J: 2 },
+            reaction: {
+              member: "Сарнай",
+              role: "Төслийн зохицуулагч",
+              quote: "“Төлөвлөгөө, хугацаа тодорхой байхаар ямар ч эргэлзээгүйгээр алхам алхмаар ахиад байх нь маш тохиромжтой.”",
+              moodNote: "Уур амьсгал: Цэгцтэй, зохион байгуулалттай",
+              paceNote: "Хандлага: Төлөвлөгөөт, тогтвортой хэмнэл"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Хэт хатуу хуваарьт баригдалгүй, явц дунд гарч ирэх шинэ санаа, нөхцөл байдалд уян хатан тааруулж ажиллана.",
+            scores: { P: 2 },
+            reaction: {
+              member: "Мөнхөө",
+              role: "Бүтээгдэхүүний дизайнер",
+              quote: "“Явц дунд илүү гоё санаа төрвөл шууд тусгаад явах чөлөөтэй зай үлдээсэн нь ажилд урамтай байна.”",
+              moodNote: "Уур амьсгал: Чөлөөтэй, нээлттэй",
+              paceNote: "Хандлага: Уян хатан, нөхцөл байдалд зохицох"
+            }
+          }
+        ]
+      },
+      {
+        id: 8,
+        dimension: "J / P",
+        tag: "8. Цар хүрээний өөрчлөлт (J / P)",
+        title: "Төслийн шаардлага явц дунд өөрчлөгдөх үед",
+        prompt: "Ажлын явцад зорилго эсвэл шаардлага өөрчлөгдөхөд таны манлайллын хэв маяг хэрхэн илрэх вэ?",
+        choices: [
+          {
+            key: "1",
+            label: "Сонголт 1",
+            text: "Шинэ өөрчлөлтийг хурдан цэгцэлж, шинэчилсэн төлөвлөгөө, шийдвэр болгон баталгаажуулж тодорхой болгоно.",
+            scores: { J: 2 },
+            reaction: {
+              member: "Тэмүүлэн",
+              role: "Бизнес шинжээч",
+              quote: "“Өөрчлөлтийг шууд шинэ төлөвлөгөө болгон цэгцэлсэн болохоор бидний дараагийн алхам тодорхой үлдлээ.”",
+              moodNote: "Уур амьсгал: Тодорхой, шийдвэр гаргасан",
+              paceNote: "Хандлага: Шийдвэрээр цэгцлэх хурд"
+            }
+          },
+          {
+            key: "2",
+            label: "Сонголт 2",
+            text: "Өөрчлөлтийг нээлттэй хүлээн авч, олон хувилбарыг туршиж үзэх боломжтойгоор уян хатан үргэлжлүүлнэ.",
+            scores: { P: 2 },
+            reaction: {
+              member: "Анар",
+              role: "Ахлах хөгжүүлэгч",
+              quote: "“Шаргуу барьсан төлөвлөгөөгөө заавал хэвээр нь зүтгэлгүй, өөрчлөлтөд уян хатан хандсан нь амар байлаа.”",
+              moodNote: "Уур амьсгал: Дасан зохицох чадвартай",
+              paceNote: "Хандлага: Нөхцөлд нийцүүлэн тааруулах"
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 16 MBTI МАНЛАЙЛАГЧИЙН ПРОФАЙЛ
+    // =========================================================================
+    const PROFILES = {
+      INTJ: {
+        code: "INTJ",
+        title: "Алсын Хараатай Стратегч",
+        tagline: "Урт хугацааны систем • Зорилго чиглэсэн шинэчлэл",
+        summary: "Төвөгтэй нөхцөл байдлын цаад логик, ирээдүйн чиг хандлагыг урьдчилан харж, тодорхой зорилгод хүрэх тогтолцоог бүтээдэг стратегийн манлайлагч.",
+        strengths: [
+          "Алсын хараа болон урт хугацааны төлөвлөгөөг тодорхой гаргадаг",
+          "Асуудлын үндсэн шалтгааныг хурдан олж, системтэй шийддэг",
+          "Өндөр стандарт, чанарын шаардлагыг тууштай барьдаг"
+        ],
+        blindSpots: [
+          "Сэтгэл зүйн жижиг дохио эсвэл ойрын өдрийн нарийн деталийг орхигдуулах",
+          "Удаан эсвэл тодорхой бус хандлагатай хүмүүст тэвчээр алдах"
+        ],
+        synergy: "ENFP эсвэл ESTJ хамтрагчидтай хоршихдоо стратегийн харааг амьд харилцаа, өдөр тутмын гүйцэтгэлтэй тэнцвэржүүлнэ.",
+        tip: "Чухал шийдвэр гаргахдаа багийн гишүүдийн одоогийн ачааллыг 1–2 өгүүлбэрээр ч болов тодруулж асуугаарай."
+      },
+      INTP: {
+        code: "INTP",
+        title: "Шинэчлэгч Судлаач Манлайлагч",
+        tagline: "Шинжилгээ • Шинэ загвар • Оюун ухааны эрх чөлөө",
+        summary: "Онол, логик, шинэ санааг гүнзгий шинжилж, хуучирсан арга барилыг сайжруулах шинэ загвар гаргадаг сэтгэгч манлайлагч.",
+        strengths: [
+          "Төвөгтэй асуудлыг олон өнцгөөс задлан шинжилж, содон шийдэл олдог",
+          "Шинэ арга зүй, бүтцийг хурдан ойлгож нэвтрүүлдэг",
+          "Санааг шүүмжлэлгүй, логик үндэслэлтэй хэлэлцдэг"
+        ],
+        blindSpots: [
+          "Төлөвлөгөөг эцсийн шатанд тултал гүйцээх эсвэл хугацаа барихад сулрах",
+          "Тогтсон журам, давтагддаг зохион байгуулалтыг хойшлуулах"
+        ],
+        synergy: "ENTJ эсвэл ESFJ хамтрагчидтай хамтарснаар содон санаанууд бодит хуваарь, багийн дэмжлэгтэйгээр хэрэгжинэ.",
+        tip: "Сайн санааг 80%-ийн бэлэн байдалд хүрмэгц бодит туршилт болгон буулгах жижиг алхам тогтоогоорой."
+      },
+      ENTJ: {
+        code: "ENTJ",
+        title: "Алсын Хараатай Командлагч",
+        tagline: "Шийдэмгий байдал • Үр дүн • Зохион байгуулалт",
+        summary: "Том зорилгыг хурдан тодорхойлж, нөөцийг оновчтой хуваарилан багийг үр дүн өөд зоригтой чиглүүлдэг удирдагч.",
+        strengths: [
+          "Хямрал, эргэлзээний үед хурдан бөгөөд шийдэмгий шийдвэр гаргадаг",
+          "Зорилго, үүрэг хариуцлагыг тодорхой зааглаж өгдөг",
+          "Багийг өсөлт, өндөр гүйцэтгэл өөд идэвхтэй хөтөлдөг"
+        ],
+        blindSpots: [
+          "Хэт хатуу эсвэл шууд өнгө аясаар бусдын мэдрэмжийг эмзэглүүлэх",
+          "Өөрийгөө болон багийг хэт өндөр хэмнэлээр ядраах"
+        ],
+        synergy: "INFP эсвэл ISFP төрлийн хүмүүстэй хамтарснаар багийн хүний хүчин зүйл, уур амьсгал илүү тэнцвэртэй болно.",
+        tip: "Шийдвэр гаргахын өмнө багийнхны санаа зовж буй нэг зүйлийг заавал сонсох богино завсарлага авч байгаарай."
+      },
+      ENTP: {
+        code: "ENTP",
+        title: "Санаачилгатай Шинийг Санаачлагч",
+        tagline: "Шинэ боломж • Уян хатан байдал • Бүтээлч эрч хүч",
+        summary: "Өөрчлөлт, сорилтыг эрч хүчтэй угтаж, багийн бүтээлч сэтгэлгээг сэргээн шинэ гарц нээдэг уян хатан манлайлагч.",
+        strengths: [
+          "Өөрчлөлт, нөөцийн хязгаарлалтын үед ч олон шинэ хувилбар гаргадаг",
+          "Багийн хэлэлцүүлгийг амьд, бүтээлч, сонирхолтой болгодог",
+          "Гацсан үйл явцыг шинэчлэх зоригтой"
+        ],
+        blindSpots: [
+          "Эхлүүлсэн олон санааныхаа төгсгөлийн нарийн ажлыг дуусгалгүй орхих",
+          "Нарийн хуваарь, хяналтын жижиг алхмуудад төвлөрөх нь багасах"
+        ],
+        synergy: "INFJ эсвэл ISTJ хамтрагчидтай хоршвол урам зоригтой санаанууд тууштай, цэгцтэй хэрэгжилттэй хослуулна.",
+        tip: "Шинэ санаа гаргах бүрдээ 'Энэ долоо хоногт хамгийн түрүүнд хийх ганц алхам юу вэ?' гэж тодорхойлж байгаарай."
+      },
+      INFJ: {
+        code: "INFJ",
+        title: "Алсын Хараатай Чиглүүлэгч",
+        tagline: "Утга учир • Гүнзгий ойлголт • Үнэт зүйл",
+        summary: "Хүмүүсийн дотоод нөөц болон урт хугацааны утга учрыг мэдэрч, үнэт зүйлд суурилсан гүнзгий манлайлал үзүүлдэг зөвлөх.",
+        strengths: [
+          "Багийн гишүүдийн далд боломж, сэтгэл зүйн төлөвийг нарийн мэдэрдэг",
+          "Ажлыг утга учир, үнэт зүйлтэй уялдуулж гүн итгэл төрүүлдэг",
+          "Урт хугацааны эерэг нөлөөг эрхэмлэдэг"
+        ],
+        blindSpots: [
+          "Олон ачааг дотроо тээж, сэтгэл зүйн хувьд ядрах",
+          "Төгс шийдэл хүлээж алхмаа удаашруулах"
+        ],
+        synergy: "ENTP эсвэл ESTP хамтрагчидтай хамтарснаар алсын хараа болон шуурхай үйлдэл хоорондоо зохицно.",
+        tip: "Өөрийн бодол, сэтгэл зүйн ачааллыг итгэлт хамтрагчтайгаа эрт хуваалцаж тэнцвэрээ хадгалаарай."
+      },
+      INFP: {
+        code: "INFP",
+        title: "Үнэт Зүйлд Суурилсан Манлайлагч",
+        tagline: "Жинхэнэ байдал • Энэрэнгүй нөлөө • Бүтээлч сэтгэл",
+        summary: "Чин үнэнч байдал, хувь хүний хөгжил, үнэт зүйлийг эрхэмлэж, багийн гишүүдийг өөрийнхөөрөө хөгжихөд тусалдаг манлайлагч.",
+        strengths: [
+          "Хүмүүсийн ялгаатай байдлыг хүндэтгэж, аюулгүй, урамтай орчин бүрдүүлдэг",
+          "Бүтээлч, чин сэтгэлийн уриалга, алсын хараа төрүүлдэг",
+          "Үнэт зүйлдээ тууштай, шударга ханддаг"
+        ],
+        blindSpots: [
+          "Зөрчилдөөн, хатуу үгийг өөрт хэт ойр хүлээж авах",
+          "Хуваарь, хязгаарлалтыг сул тавьснаас ачаалал хуримтлуулах"
+        ],
+        synergy: "ENFJ эсвэл ENTJ хамтрагчидтай хамтарвал үнэт зүйлст суурилсан санаанууд тодорхой бүтэцтэй нэгдэнэ.",
+        tip: "Маргаан эсвэл шүүмжлэл гарах үед зорилгыг хүнээс ялгаж харах нь шийдвэр гаргахад тусална."
+      },
+      ENFJ: {
+        code: "ENFJ",
+        title: "Урам Зорилго Бадраагч Ментор",
+        tagline: "Хүмүүсийн хөгжил • Эв нэгдэл • Нөлөөлөл",
+        summary: "Багийн гишүүдийн итгэлийг хүлээж, хамтын зорилгын төлөө хүмүүсийг нэгтгэн хөгжүүлдэг халуун дулаан, нөлөө бүхий удирдагч.",
+        strengths: [
+          "Хүмүүсийг дэмжиж, урамшуулж, чадварыг нь хөгжүүлэхдээ онцгой",
+          "Багийн харилцаа, хамтын ажиллагаа, уур амьсгалыг хурдан бэхжүүлдэг",
+          "Хамтын зорилгыг ойлгомжтой, сэтгэл татам байдлаар хүргэдэг"
+        ],
+        blindSpots: [
+          "Бусдын хэрэгцээг хэт урд тавьж өөрийн эрч хүч, хязгаарыг мартах",
+          "Хүний сэтгэлийг гонсойлгох вий гэж шууд шүүмжлэлийг хойшлуулах"
+        ],
+        synergy: "INTP эсвэл ISTP хамтрагчидтай хоршихдоо хүн төвтэй манлайллыг бодит шинжилгээтэй тэнцвэржүүлнэ.",
+        tip: "Бусдад туслахын зэрэгцээ өөрийн нөөц, цагийн хязгаарыг ч тодорхой тавьж сураарай."
+      },
+      ENFP: {
+        code: "ENFP",
+        title: "Урам Зорилго Бадраагч Бүтээгч",
+        tagline: "Эрч хүч • Шинэ санаа • Нээлттэй холбоо",
+        summary: "Халдвартай эрч хүч, өөдрөг үзэл, шинэ санаагаар багийг цэнэглэж, өөрчлөлтийг боломж болгон хувиргадаг нээлттэй манлайлагч.",
+        strengths: [
+          "Шинэ эхлэл, өөрчлөлтийн үед багт өндөр эрч хүч, итгэл найдвар авчирдаг",
+          "Хүмүүстэй хурдан холбоо тогтоож, багийн оролцоог нэмэгдүүлдэг",
+          "Шинэ өнцөг, бүтээлч гарцыг хурдан олж хардаг"
+        ],
+        blindSpots: [
+          "Олон шинэ санаа зэрэг хөөж фокусаа тараах",
+          "Нэг хэвийн, нарийн баримт бичгийн ажлыг хойшлуулах"
+        ],
+        synergy: "INTJ эсвэл ISTJ хамтрагчидтай хамтарснаар өргөн боломжууд нягт төлөвлөгөө, гүйцэтгэл болно.",
+        tip: "Шинэ санаа бүр дээр ажиллахын оронд багийн хамгийн өндөр нөлөөтэй 1–2 чиглэлд төвлөрөөрэй."
+      },
+      ISTJ: {
+        code: "ISTJ",
+        title: "Найдвартай Тулах Цэг",
+        tagline: "Дэг журам • Бодит баримт • Хариуцлага",
+        summary: "Баримт, туршлага, хариуцлагад тулгуурлан тогтвортой, найдвартай ажиллагааг хангадаг тууштай манлайлагч.",
+        strengths: [
+          "Амласан хугацаа, чанарын стандартыг нарийн мөрдөж биелүүлдэг",
+          "Бодит нөөц, эрсдэлийг тооцоолж, цэгцтэй бүтэц тогтоодог",
+          "Хүнд нөхцөлд багийн тогтвортой байдлыг хадгалдаг"
+        ],
+        blindSpots: [
+          "Шалгагдаагүй шинэ санаа эсвэл өөрчлөлтийг эхэндээ болгоомжтой хүлээх",
+          "Өөрийн нягт арга барилыг бусдаас ч яг ижилхэн шаардах"
+        ],
+        synergy: "ENFP эсвэл ESFP хамтрагчидтай хоршихдоо тогтвортой суурь нь шинэлэг эрч хүчтэй хослоно.",
+        tip: "Шинэ санааг үгүйсгэхээс өмнө жижиг хүрээнд туршиж үзэх боломжийг нээлттэй авч үзээрэй."
+      },
+      ISFJ: {
+        code: "ISFJ",
+        title: "Халамжтай Хамгаалагч Манлайлагч",
+        tagline: "Анхаарал халамж • Тууштай зүтгэл • Найдвар",
+        summary: "Багийн гишүүн бүрийн сайн сайхныг анхаарч, нарийн ширийн зүйлийг орхигдуулалгүй тууштай ажилладаг дулаан манлайлагч.",
+        strengths: [
+          "Гишүүдийн сэтгэл санаа, ачааллыг анзаарч цаг алдалгүй дэмждэг",
+          "Ажлын чанар, нарийвчлал, багийн итгэлцлийг хамгаалдаг",
+          "Тайван, найдвартай, халамжтай орчин бүрдүүлдэг"
+        ],
+        blindSpots: [
+          "Хэт олон ажил, бусдын үүргийг өөртөө авч ачаалал хэтрүүлэх",
+          "Өөрийн хэрэгцээ, амжилтыг хангалттай илэрхийлэхгүй байх"
+        ],
+        synergy: "ENTP эсвэл ESTP хамтрагчидтай хамтарвал найдвартай халамж, дэг журам нь шинэ эрч хүчтэй тэнцвэржинэ.",
+        tip: "Ачаалал нэмэгдэх үед хэнд, ямар ажлыг шилжүүлэхээ эрт тодорхойлж байгаарай."
+      },
+      ESTJ: {
+        code: "ESTJ",
+        title: "Гүйцэтгэгч Зохион Байгуулагч",
+        tagline: "Сахилга бат • Шуурхай гүйцэтгэл • Бүтэц",
+        summary: "Тодорхой дүрэм, үүрэг хуваарилалт, бодит үр дүнгээр багийг урагшлуулдаг практик, шийдэмгий зохион байгуулагч.",
+        strengths: [
+          "Төслийг богино хугацаанд цэгцэлж, үр дүнд хүргэх зохион байгуулалт сайтай",
+          "Ажлын хуваарь, хариуцлагын тогтолцоог тодорхой болгодог",
+          "Шийдвэр гаргах, төлөвлөгөө хэрэгжүүлэхдээ хурдан, тууштай"
+        ],
+        blindSpots: [
+          "Мэдрэмж, хувь хүний ялгаатай нөхцлийг түр хойш тавьж хэт шулуун хандах",
+          "Өөр шинэ хандлагыг туршиж үзэхэд цаг гаргахгүй байх"
+        ],
+        synergy: "INFP эсвэл ISFP хамтрагчидтай хоршихдоо хатуу гүйцэтгэл нь уян хатан мэдрэмжтэй тэнцвэржинэ.",
+        tip: "Хуваарь, дүрэм шаардахын зэрэгцээ багийнхны өнөөдрийн нөхцөл байдлыг богино хугацаанд сонсож байгаарай."
+      },
+      ESFJ: {
+        code: "ESFJ",
+        title: "Эвлэрүүлэгч Зохицуулагч",
+        tagline: "Хамтын ажиллагаа • Эерэг соёл • Уялдаа",
+        summary: "Багийн гишүүдийг холбож, таатай хамтын уур амьсгалыг бүрдүүлэн, ажлыг цаг хугацаанд нь эмх цэгцтэй гүйцэтгэдэг удирдагч.",
+        strengths: [
+          "Багийн харилцаа, хамтын ажиллагаа, эерэг уур амьсгалыг идэвхтэй дэмждэг",
+          "Хамтрагч болон хэрэглэгчдийн хүлээлтийг сайн мэдэрч хариу барьдаг",
+          "Зохион байгуулалт болон хүний харилцааг уялдуулдаг"
+        ],
+        blindSpots: [
+          "Бүх хүнд таалагдах гэж хичээн өөрийн байр суурийг сулруулах",
+          "Шүүмжлэлийг хувийн түвшинд тусгаж авснаар сэтгэлээр унах"
+        ],
+        synergy: "INTP эсвэл ISTP хамтрагчидтай хамтарснаар халуун уур амьсгал нь задлан шинжлэх бодит хандлагатай хоршино.",
+        tip: "Санал зөрөлдөөний үед бүгдийг нэг дор баярлуулах гэхээс илүү хамтын гол зорилгод төвлөрөөрэй."
+      },
+      ISTP: {
+        code: "ISTP",
+        title: "Практик Шийдэгч Инженер",
+        tagline: "Бодит асуудал шийдэл • Тайван байдал • Хурд",
+        summary: "Төвөгтэй нөхцөлд тайван байж, бодит нөхцөл дээр тулгуурлан асуудлыг хурдан шийддэг манлайлагч.",
+        strengths: [
+          "Асуудал, саадыг бодит нөхцөлд тулгуурлан хурдан шийддэг",
+          "Хурцадмал үед сэтгэл хөдлөлд авталгүй тайван, бодитой байдаг",
+          "Хэрэггүй дүрэм, илүү ажлыг хасаж шууд үр дүнд төвлөрдөг"
+        ],
+        blindSpots: [
+          "Урт хугацааны төлөвлөгөө, албан ёсны тайлагналыг хойшлуулах",
+          "Өөрийн бодол, алхмыг багийнханд урьдчилан тайлбарлахгүй байх"
+        ],
+        synergy: "ENFJ эсвэл ESFJ хамтрагчидтай хоршихдоо шуурхай шийдэл нь багийн байнгын харилцаатай нөхөгдөнө.",
+        tip: "Асуудлыг шийдсэний дараа хийсэн алхмаа багийнханд товч хуваалцвал хамтын ойлголцол улам сайжирна."
+      },
+      ISFP: {
+        code: "ISFP",
+        title: "Мэдрэмжтэй Уран Бүтээлч Манлайлагч",
+        tagline: "Гоо зүй • Уян хатан нөлөө • Зөөлөн хүч",
+        summary: "Бодит мэдрэмж, орчны зохицол, хувь хүний эрх чөлөөг дээдэлж, дарамт шахалтгүйгээр үлгэрлэн манлайлдаг удирдагч.",
+        strengths: [
+          "Бүтээгдэхүүн, орчны уур амьсгал, хүний мэдрэмжид өндөр мэдрэмжтэй",
+          "Албадан шахахгүйгээр өөрийн үйлдэл, хандлагаар эерэг үлгэр дуурайлал үзүүлдэг",
+          "Шинэ нөхцөл байдалд уян хатан дасан зохицдог"
+        ],
+        blindSpots: [
+          "Урт хугацааны хатуу төлөвлөгөө гаргах эсвэл хурц маргаанд орохдоо хойш суух",
+          "Өөрийн санаа, байр суурийг тод илэрхийлэхгүй байх"
+        ],
+        synergy: "ENTJ эсвэл ESTJ хамтрагчидтай хамтарвал уян хатан мэдрэмж нь тодорхой бүтэцтэй тэнцвэржинэ.",
+        tip: "Өөрийн бодол, саналыг уулзалтын эхэнд ч болов товч илэрхийлж байх нь таны нөлөөг бэхжүүлнэ."
+      },
+      ESTP: {
+        code: "ESTP",
+        title: "Шуурхай Шийдэгч Тоглогч",
+        tagline: "Үйлдэл • Нөхцөл байдлын мэдрэмж • Зориг",
+        summary: "Одоогийн нөхцөл байдлыг гярхай ажиглаж, эргэлзэлгүй үйлдэл хийн, сорилтод эрч хүчтэй манлайлдаг удирдагч.",
+        strengths: [
+          "Бодит нөхцөл байдалд хурдан дасан зохицож, цаг алдалгүй алхам хийдэг",
+          "Хэлэлцээ хийх, хүмүүсийг татах, асуудлыг газар дээр нь шийдэхдээ чадварлаг",
+          "Эрсдэлтэй ч боломжит алхмуудыг зоригтой туршдаг"
+        ],
+        blindSpots: [
+          "Урт хугацааны үр дагаврыг гүнзгий тооцоололгүй хэт хурдан шийдэх",
+          "Удаан үргэлжлэх, нарийн бичиг баримтын ажилд тэвчээр багасах"
+        ],
+        synergy: "INFJ эсвэл INTJ хамтрагчидтай хамтарснаар хурдан үйлдэл нь урт хугацааны стратегийн хараатай уялдана.",
+        tip: "Шуурхай шийдвэр гаргахын өмнө энэ алхам долоо хоногийн дараа ямар үр дагавар авчрахыг нэг минутад бодоорой."
+      },
+      ESFP: {
+        code: "ESFP",
+        title: "Эрч Хүчтэй Баг Хөглөгч",
+        tagline: "Амьд уур амьсгал • Бодит оролцоо • Урам зориг",
+        summary: "Багийн уур амьсгалыг гэрэлтүүлж, гишүүдийг идэвхтэй оролцуулан, бодит цаг хугацаанд урам зориг өгч ажилладаг манлайлагч.",
+        strengths: [
+          "Багийн орчинг эерэг, амьд, нөхөрсөг байлгаж бүхнийг татан оролцуулдаг",
+          "Хүмүүсийн зан төлөв, нөхцөл байдлыг мэдэрч уян хатан хариу үйлдэл үзүүлдэг",
+          "Санааг энгийн, ойлгомжтой, урамтай байдлаар хүргэдэг"
+        ],
+        blindSpots: [
+          "Урт хугацааны төлөвлөлт, төсөв, нарийн баримтын ажлыг хойшлуулах",
+          "Хурц шүүмжлэл эсвэл таагүй нөхцөл байдлаас түр зайлсхийх"
+        ],
+        synergy: "ISTJ эсвэл INTJ хамтрагчидтай хоршихдоо багийн эрч хүч нь нягт төлөвлөгөө, дэг журамтай хослоно.",
+        tip: "Багийн эрч хүчийг бадраахын зэрэгцээ гол хугацаа, үүрэг хариуцлагыг товч тэмдэглэж үлдээгээрэй."
+      }
+    };
+
+    // =========================================================================
+    // 3. LOCALSTORAGE ТҮҮХ ХАДГАЛАЛТ ("Өмнөх үр дүн" — АНГИЙН ОРОЛДЛОГУУД)
+    // =========================================================================
+    const HISTORY_STORAGE_KEY = "mbti_classroom_leadership_history_v1";
+    const MAX_HISTORY_ITEMS = 12;
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(items) {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
+      } catch (e) {
+        // Storage хязгаарлагдсан үед алдаа гаргалгүй үргэлжлүүлнэ
+      }
+    }
+
+    function formatMongolianDate(isoString) {
+      try {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return "";
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hour = String(d.getHours()).padStart(2, "0");
+        const min = String(d.getMinutes()).padStart(2, "0");
+        return `${month}/${day} ${hour}:${min}`;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    // =========================================================================
+    // 4. ТОГЛООМЫН ТӨЛӨВ БА ОНОО ТООЦОХ ЛОГИК (8 АСУУЛТ, ХЭМЖҮҮР БҮР 2 АСУУЛТ)
+    // =========================================================================
+    const state = {
+      screen: "start", // 'start' | 'game' | 'result'
+      currentIndex: 0,
+      answers: Array(SCENARIOS.length).fill(null),
+      pendingReaction: null,
+      history: loadHistory(),
+      viewedRecordId: null
+    };
+
+    function evaluateAnswers(answersArr) {
+      const totals = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+      answersArr.forEach((choiceIdx, qIdx) => {
+        if (choiceIdx !== null && SCENARIOS[qIdx]?.choices[choiceIdx]) {
+          const choiceScores = SCENARIOS[qIdx].choices[choiceIdx].scores;
+          Object.entries(choiceScores).forEach(([trait, pts]) => {
+            totals[trait] = (totals[trait] || 0) + pts;
+          });
+        }
+      });
+
+      const axisDetail = (leftKey, rightKey, leftName, rightName) => {
+        const leftScore = totals[leftKey] || 0;
+        const rightScore = totals[rightKey] || 0;
+        const sum = leftScore + rightScore;
+        const leftPct = sum > 0 ? Math.round((leftScore / sum) * 100) : 50;
+        const rightPct = 100 - leftPct;
+        const diff = Math.abs(leftScore - rightScore);
+        const dominantKey = leftScore >= rightScore ? leftKey : rightKey;
+        const isBalanced = diff === 0;
+
+        return {
+          leftKey,
+          rightKey,
+          leftName,
+          rightName,
+          leftScore,
+          rightScore,
+          leftPct,
+          rightPct,
+          diff,
+          dominantKey,
+          isBalanced
+        };
+      };
+
+      const axes = {
+        EI: axisDetail("E", "I", "Экстраверт (E)", "Интроверт (I)"),
+        SN: axisDetail("S", "N", "Бодит баримт (S)", "Алсын хараа (N)"),
+        TF: axisDetail("T", "F", "Логик үр дүн (T)", "Хүмүүс & Уялдаа (F)"),
+        JP: axisDetail("J", "P", "Төлөвлөлт (J)", "Уян хатан байдал (P)")
+      };
+
+      const mbti = [
+        axes.EI.dominantKey,
+        axes.SN.dominantKey,
+        axes.TF.dominantKey,
+        axes.JP.dominantKey
+      ].join("");
+
+      const balancedAxes = Object.values(axes).filter((a) => a.isBalanced);
+      const strongAxes = Object.values(axes).filter((a) => a.diff >= 4);
+
+      let confidenceLevel = "Тэнцвэртэй тойм (8 сценари)";
+      let confidenceBadgeClass = "bg-blue-50 text-blue-900 border-blue-200";
+      let confidenceNote =
+        "8 сценари (хэмжүүр бүрд 2 асуулт) дээрх сонголтоор үндсэн манлайлагчийн төрөл тодорхойлогдлоо. Ангийн хэлэлцүүлэгт хэмжүүр тус бүрийн онооны зөрүүг хамт ярилцаарай.";
+
+      if (strongAxes.length >= 3) {
+        confidenceLevel = "Тод чиг хандлага (8 сценари)";
+        confidenceBadgeClass = "bg-teal-50 text-teal-900 border-teal-200";
+        confidenceNote =
+          "Ихэнх хэмжүүрт сонголтууд нэг чиглэлд тууштай гарсан тул энэ манлайлагчийн хэв маяг тод илэрч байна.";
+      } else if (balancedAxes.length >= 1) {
+        confidenceLevel = "Тэнцүү хэмжүүртэй / Холимог (8 сценари)";
+        confidenceBadgeClass = "bg-amber-50 text-amber-900 border-amber-200";
+        const balancedNames = balancedAxes.map((a) => `${a.leftKey}/${a.rightKey}`).join(", ");
+        confidenceNote = `(${balancedNames}) хэмжүүрт хоёр сонголт тэнцүү оноо авсан байна (тэнцүү үед эхний үсэг болох ${balancedAxes.map((a) => a.leftKey).join(", ")} сонгогдсон). Нөхцөл байдлаас хамаарч уян хатан ханддагийг харуулна.`;
+      }
+
+      const compactSplit = `${axes.EI.dominantKey}${axes.EI.dominantKey === "E" ? axes.EI.leftPct : axes.EI.rightPct}% · ${axes.SN.dominantKey}${axes.SN.dominantKey === "S" ? axes.SN.leftPct : axes.SN.rightPct}% · ${axes.TF.dominantKey}${axes.TF.dominantKey === "T" ? axes.TF.leftPct : axes.TF.rightPct}% · ${axes.JP.dominantKey}${axes.JP.dominantKey === "J" ? axes.JP.leftPct : axes.JP.rightPct}%`;
+
+      return {
+        mbti,
+        totals,
+        axes,
+        balancedAxes,
+        confidenceLevel,
+        confidenceBadgeClass,
+        confidenceNote,
+        compactSplit
+      };
+    }
+
+    function recordCurrentResult() {
+      const evalData = evaluateAnswers(state.answers);
+      const profile = PROFILES[evalData.mbti] || PROFILES.ENTJ;
+
+      const newRecord = {
+        id: "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        mbti: evalData.mbti,
+        title: profile.title,
+        confidenceLevel: evalData.confidenceLevel,
+        confidenceNote: evalData.confidenceNote,
+        compactSplit: evalData.compactSplit,
+        axes: evalData.axes,
+        answers: [...state.answers]
+      };
+
+      const updated = [newRecord, ...state.history].slice(0, MAX_HISTORY_ITEMS);
+      state.history = updated;
+      saveHistory(updated);
+      state.viewedRecordId = newRecord.id;
+    }
+
+    function getActiveResultData() {
+      if (state.viewedRecordId) {
+        const found = state.history.find((item) => item.id === state.viewedRecordId);
+        if (found) {
+          const profile = PROFILES[found.mbti] || PROFILES.ENTJ;
+          const balancedAxes = found.axes
+            ? Object.values(found.axes).filter((a) => a.isBalanced)
+            : [];
+          return {
+            record: found,
+            profile,
+            axes: found.axes,
+            balancedAxes,
+            confidenceLevel: found.confidenceLevel,
+            confidenceBadgeClass:
+              balancedAxes.length >= 1
+                ? "bg-amber-50 text-amber-900 border-amber-200"
+                : "bg-teal-50 text-teal-900 border-teal-200",
+            confidenceNote: found.confidenceNote,
+            isHistorical: state.history.length > 0 && state.history[0].id !== found.id
+          };
+        }
+      }
+
+      const evalData = evaluateAnswers(state.answers);
+      const profile = PROFILES[evalData.mbti] || PROFILES.ENTJ;
+      return {
+        record: {
+          id: "current",
+          createdAt: new Date().toISOString(),
+          mbti: evalData.mbti,
+          title: profile.title,
+          compactSplit: evalData.compactSplit,
+          answers: [...state.answers]
+        },
+        profile,
+        axes: evalData.axes,
+        balancedAxes: evalData.balancedAxes,
+        confidenceLevel: evalData.confidenceLevel,
+        confidenceBadgeClass: evalData.confidenceBadgeClass,
+        confidenceNote: evalData.confidenceNote,
+        isHistorical: false
+      };
+    }
+
+    // =========================================================================
+    // 5. ҮЙЛДЛҮҮД, ОФЛАЙН HTML ТАТАЛТ & МЭДЭГДЭЛ
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-text");
+      if (!box || !text) return;
+
+      text.textContent = msg;
+      box.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+      box.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("opacity-100", "translate-y-0");
+        box.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+      }, 2800);
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "mbti_angliin_manlaigch_togloom.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("mbti_angliin_manlaigch_togloom.html файл татагдлаа!");
+      } catch (err) {
+        showToast("Файл татахад алдаа гарлаа. Хөтчийн цэснээс хадгалж болно.");
+      }
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById("header-badge");
+      if (!badge) return;
+
+      if (state.screen === "start") {
+        badge.textContent =
+          state.history.length > 0
+            ? `8 асуулт • ${state.history.length} өмнөх үр дүн`
+            : "8 асуулт • 2 сонголт";
+      } else if (state.screen === "game") {
+        badge.textContent = `Сценари ${state.currentIndex + 1} / ${SCENARIOS.length}`;
+      } else {
+        const active = getActiveResultData();
+        badge.textContent = `Төрөл: ${active.profile.code}`;
+      }
+    }
+
+    function startGame() {
+      state.screen = "game";
+      state.currentIndex = 0;
+      state.answers = Array(SCENARIOS.length).fill(null);
+      state.pendingReaction = null;
+      state.viewedRecordId = null;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToStart() {
+      state.screen = "start";
+      state.currentIndex = 0;
+      state.pendingReaction = null;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectAnswer(choiceIndex) {
+      if (state.screen !== "game" || state.pendingReaction) return;
+      const scenario = SCENARIOS[state.currentIndex];
+      const chosen = scenario?.choices[choiceIndex];
+      if (!chosen) return;
+
+      state.answers[state.currentIndex] = choiceIndex;
+      state.pendingReaction = {
+        choiceIndex,
+        choiceKey: chosen.key,
+        choiceLabel: chosen.label,
+        choiceText: chosen.text,
+        reaction: chosen.reaction,
+        isLastStep: state.currentIndex >= SCENARIOS.length - 1
+      };
+      render();
+    }
+
+    function advanceAfterReaction() {
+      if (state.screen !== "game" || !state.pendingReaction) return;
+      const wasLast = state.pendingReaction.isLastStep;
+      state.pendingReaction = null;
+
+      if (!wasLast && state.currentIndex < SCENARIOS.length - 1) {
+        state.currentIndex += 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        recordCurrentResult();
+        state.screen = "result";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function goPreviousStep() {
+      if (state.screen !== "game") return;
+      if (state.pendingReaction) {
+        state.pendingReaction = null;
+        render();
+        return;
+      }
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function viewHistoryRecord(recordId) {
+      const exists = state.history.some((item) => item.id === recordId);
+      if (!exists) return;
+      state.pendingReaction = null;
+      state.viewedRecordId = recordId;
+      state.screen = "result";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Өмнөх оролдлогын үр дүнг харуулж байна");
+    }
+
+    function clearHistory() {
+      state.history = [];
+      state.viewedRecordId = null;
+      try {
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (e) {}
+      render();
+      showToast("Өмнөх үр дүнгийн түүх цэвэрлэгдлээ");
+    }
+
+    function copySummary() {
+      const active = getActiveResultData();
+      const { profile, axes, confidenceLevel } = active;
+
+      const lines = [
+        `MBTI Манлайлагчийн Төрөл: ${profile.code} — "${profile.title}"`,
+        `Үнэлгээний тэмдэглэл: ${confidenceLevel}`,
+        `${profile.summary}`,
+        ``,
+        `4 Хэмжүүрийн үзүүлэлт (8 сценари • хэмжүүр бүрд 2 асуулт):`,
+        `• ${axes.EI.leftName} ${axes.EI.leftPct}% (${axes.EI.leftScore}о) / ${axes.EI.rightName} ${axes.EI.rightPct}% (${axes.EI.rightScore}о)`,
+        `• ${axes.SN.leftName} ${axes.SN.leftPct}% (${axes.SN.leftScore}о) / ${axes.SN.rightName} ${axes.SN.rightPct}% (${axes.SN.rightScore}о)`,
+        `• ${axes.TF.leftName} ${axes.TF.leftPct}% (${axes.TF.leftScore}о) / ${axes.TF.rightName} ${axes.TF.rightPct}% (${axes.TF.rightScore}о)`,
+        `• ${axes.JP.leftName} ${axes.JP.leftPct}% (${axes.JP.leftScore}о) / ${axes.JP.rightName} ${axes.JP.rightPct}% (${axes.JP.rightScore}о)`,
+        ``,
+        `Давуу тал: ${profile.strengths.join("; ")}`,
+        `Сорилт / Анхаарах зүйл: ${profile.blindSpots.join("; ")}`,
+        `Хорших баг: ${profile.synergy}`,
+        `Хэрэгжих зөвлөмж: ${profile.tip}`
+      ];
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = lines.join("\n");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(ok ? "Үр дүн хуулагдлаа!" : "Хуулахад алдаа гарлаа.");
+      } catch (err) {
+        showToast("Хуулахад алдаа гарлаа.");
+      }
+    }
+
+    // Гарын товчлуурын дэмжлэг:
+    // - Хариу үйлдлийн карт гарсан үед Enter эсвэл Space дарж урагшилна
+    // - Сонголтын дэлгэц дээр 1 эсвэл 2 товчлуураар сонгоно, ArrowLeft-ээр буцна
+    document.addEventListener("keydown", (event) => {
+      if (state.screen !== "game") return;
+
+      if (state.pendingReaction) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          advanceAfterReaction();
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          goPreviousStep();
+        }
+        return;
+      }
+
+      const scenario = SCENARIOS[state.currentIndex];
+      const num = parseInt(event.key, 10);
+      if (!Number.isNaN(num) && num >= 1 && num <= scenario.choices.length) {
+        event.preventDefault();
+        selectAnswer(num - 1);
+      } else if (event.key === "ArrowLeft" && state.currentIndex > 0) {
+        event.preventDefault();
+        goPreviousStep();
+      }
+    });
+
+    // =========================================================================
+    // 6. РЕНДЕР ХЭСЭГҮҮД
+    // =========================================================================
+    function renderCompactHistoryOnStart() {
+      if (!state.history.length) {
+        return `
+          <div class="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <div>
+              <strong class="text-slate-800 font-semibold">Өмнөх үр дүн (Ангийн түүх):</strong> Одоогоор хадгалсан оролдлого алга. Ангийнхан ээлжлэн тоглоход оролдлого бүр энд хадгалагдаж, өмнөх үр дүнтэй зэрэгцүүлэн харах боломжтой болно.
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="mt-8 pt-6 border-t border-slate-200/80">
+          <div class="flex items-center justify-between gap-3 mb-3.5">
+            <h2 class="text-sm font-bold text-slate-900">
+              Өмнөх үр дүн (${state.history.length} оролдлого)
+            </h2>
+            <button
+              type="button"
+              onclick="clearHistory()"
+              class="text-xs font-semibold text-slate-500 hover:text-rose-700 transition-colors cursor-pointer"
+            >
+              Түүх цэвэрлэх
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${state.history.slice(0, 6).map((item, idx) => `
+              <button
+                type="button"
+                onclick="viewHistoryRecord('${item.id}')"
+                class="p-3.5 rounded-2xl bg-[#F8F6F1] hover:bg-blue-50/70 border border-slate-200/90 hover:border-blue-300 text-left transition-all cursor-pointer flex items-center justify-between gap-3"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wider">
+                      ${item.mbti}
+                    </span>
+                    <span class="text-[11px] text-slate-500">
+                      ${idx === 0 ? "Хамгийн сүүлийн" : `#${state.history.length - idx}-р оролдлого`} • ${formatMongolianDate(item.createdAt)}
+                    </span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                    ${item.title}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                    ${item.compactSplit || ""}
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-blue-900 shrink-0">Харах →</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStartScreen() {
+      return `
+        <section class="animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-10 md:p-12">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-950 text-xs font-semibold mb-6">
+            <span class="w-2 h-2 rounded-full bg-blue-800"></span>
+            8 СЦЕНАРИ • 2 СОНГОЛТ • БАГИЙН ХАРИУ ҮЙЛДЭЛ
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold text-slate-900 leading-[1.18] tracking-tight mb-4">
+            MBTI Манлайлагчийн Төрөл Тодорхойлох Тоглоом
+          </h1>
+
+          <p class="text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed max-w-3xl mb-8">
+            Асуулт бүр <strong class="font-semibold text-slate-900">2 тэнцвэртэй сонголттой</strong> (Сонголт 1 ба Сонголт 2) бөгөөд сонголт хиймэгц багийн гишүүдийн хариу үйлдэл харагдана.
+          </p>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button
+                type="button"
+                onclick="startGame()"
+                class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-slate-900 hover:bg-blue-950 text-white font-semibold text-sm sm:text-base shadow-sm hover:shadow transition-all cursor-pointer"
+              >
+                <span>Тоглоом эхлүүлэх (8 асуулт)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onclick="downloadStandaloneHtml()"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-950 font-semibold text-sm sm:text-base border border-blue-200/90 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                <span>HTML файл татах</span>
+              </button>
+            </div>
+
+            <span class="text-xs sm:text-sm text-slate-500">
+              Гар дээр <strong class="text-slate-700">1</strong> эсвэл <strong class="text-slate-700">2</strong> товчлуураар сонгоно
+            </span>
+          </div>
+
+          ${renderCompactHistoryOnStart()}
+        </section>
+      `;
+    }
+
+    function renderTeamReactionCard(pending) {
+      const { choiceLabel, choiceText, reaction, isLastStep } = pending;
+
+      return `
+        <div class="animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-8 md:p-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-50 text-teal-950 border border-teal-200/80 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+              Багийн гишүүний хариу үйлдэл
+            </span>
+            <span class="text-xs text-slate-600 font-semibold bg-slate-100 px-3 py-1 rounded-full">
+              ${choiceLabel} сонгогдлоо
+            </span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F8F6F1] border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-slate-900 font-semibold">Сонгосон шийдвэр:</strong> ${choiceText}
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-blue-50/55 border border-blue-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-base sm:text-lg font-bold text-slate-900">${reaction.member}</div>
+                <div class="text-xs font-medium text-blue-900">${reaction.role}</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white border border-blue-200 text-xs font-bold text-blue-950">
+                Багийн хариу
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-800 font-medium italic leading-relaxed">
+              ${reaction.quote}
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs text-slate-700">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 font-medium">
+                ${reaction.moodNote}
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 font-medium">
+                ${reaction.paceNote}
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goPreviousStep()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span>Сонголтоо өөрчлөх</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="advanceAfterReaction()"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-950 text-white font-semibold text-sm sm:text-base shadow-sm transition-all cursor-pointer"
+            >
+              <span>${isLastStep ? "Манлайлагчийн үр дүн харах" : "Дараагийн асуулт руу"}</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameScreen() {
+      const scenario = SCENARIOS[state.currentIndex];
+      const step = state.currentIndex + 1;
+      const pct = Math.round((step / SCENARIOS.length) * 100);
+      const selectedIdx = state.answers[state.currentIndex];
+
+      return `
+        <section class="animate-fade-up space-y-5">
+          <!-- Явцын мөр -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-2.5">
+              <span class="text-xs sm:text-sm font-bold text-blue-950 bg-blue-50 px-3 py-1 rounded-full">
+                ${scenario.tag}
+              </span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-700">
+                Асуулт ${step} / ${SCENARIOS.length} (${pct}%)
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-gradient-to-r from-slate-900 via-blue-900 to-teal-700 rounded-full transition-all duration-300"
+                style="width: ${pct}%"
+              ></div>
+            </div>
+          </div>
+
+          ${
+            state.pendingReaction
+              ? renderTeamReactionCard(state.pendingReaction)
+              : `
+                <!-- Сценари асуулт ба 2 сонголт -->
+                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-8 md:p-10">
+                  <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 leading-snug mb-3">
+                    ${scenario.title}
+                  </h2>
+                  <p class="text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed mb-7">
+                    ${scenario.prompt}
+                  </p>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${scenario.choices.map((choice, idx) => {
+                      const active = selectedIdx === idx;
+                      return `
+                        <button
+                          type="button"
+                          onclick="selectAnswer(${idx})"
+                          class="choice-btn w-full h-full text-left p-5 sm:p-6 rounded-2xl border-2 cursor-pointer flex flex-col justify-between gap-4 focus:outline-none ${
+                            active
+                              ? "border-blue-900 bg-blue-50/75 shadow-choice"
+                              : "border-slate-200/90 bg-[#F8F6F1]/65 hover:border-blue-400 hover:bg-white hover:shadow-choice"
+                          }"
+                        >
+                          <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                              <span
+                                class="inline-flex items-center justify-center px-3 py-1 rounded-xl font-bold text-xs sm:text-sm transition-colors ${
+                                  active
+                                    ? "bg-blue-900 text-white"
+                                    : "bg-white border border-slate-300 text-slate-900"
+                                }"
+                              >
+                                ${choice.label} (${choice.key})
+                              </span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+                              ${choice.text}
+                            </p>
+                          </div>
+
+                          <span class="text-xs font-semibold text-blue-900">
+                            Сонгох →
+                          </span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+
+                  <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onclick="goPreviousStep()"
+                      ${state.currentIndex === 0 ? "disabled" : ""}
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
+                        state.currentIndex === 0
+                          ? "border-slate-100 text-slate-300 cursor-not-allowed bg-slate-50/50"
+                          : "border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
+                      }"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                      </svg>
+                      <span>Өмнөх асуулт</span>
+                    </button>
+
+                    <span class="text-xs text-slate-400">
+                      1 эсвэл 2 дарж хурдан сонгож болно
+                    </span>
+                  </div>
+                </div>
+              `
+          }
+        </section>
+      `;
+    }
+
+    function renderAxisCard(axis) {
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#F8F6F1] border border-slate-200/85">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs sm:text-sm font-bold text-slate-900">
+              ${axis.leftName} <span class="text-slate-500 font-semibold">(${axis.leftPct}% • ${axis.leftScore}о)</span>
+            </span>
+            <span class="text-xs sm:text-sm font-bold text-slate-900 text-right">
+              <span class="text-slate-500 font-semibold">(${axis.rightPct}% • ${axis.rightScore}о)</span> ${axis.rightName}
+            </span>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden flex my-2">
+            <div class="h-full bg-blue-900 transition-all duration-500" style="width: ${axis.leftPct}%"></div>
+            <div class="h-full bg-teal-700/75 transition-all duration-500" style="width: ${axis.rightPct}%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>
+              ${
+                axis.isBalanced
+                  ? "Тэнцүү оноо (2 : 2) — уян хатан хандлага"
+                  : `Илүү жинтэй: ${axis.dominantKey === axis.leftKey ? axis.leftName : axis.rightName}`
+              }
+            </span>
+            <span>Зөрүү: ${axis.diff} оноо</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryComparisonOnResult(activeRecordId) {
+      if (!state.history.length) return "";
+
+      const latest = state.history[0];
+      const previous = state.history.length > 1 ? state.history[1] : null;
+
+      let deltaText = "";
+      if (previous) {
+        deltaText =
+          latest.mbti === previous.mbti
+            ? `Сүүлийн хоёр оролдлого ижил (${latest.mbti}) төрөл дээр гарлаа.`
+            : `Өмнөх оролдлого (${previous.mbti}) болон сүүлийн оролдлогын (${latest.mbti}) хооронд ялгаа гарлаа — ангийнхны шийдвэрийн ялгааг харьцуулж хэлэлцээрэй.`;
+      }
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+                Өмнөх үр дүн &amp; Ангийн харьцуулалт
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Хадгалагдсан оролдлогууд дээр дарж дэлгэрэнгүй картыг үзэж болно.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="clearHistory()"
+              class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-rose-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer"
+            >
+              Түүх цэвэрлэх
+            </button>
+          </div>
+
+          ${
+            deltaText
+              ? `<div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700">${deltaText}</div>`
+              : ""
+          }
+
+          <div class="space-y-3">
+            ${state.history.map((item, index) => {
+              const isSelected = item.id === activeRecordId;
+              const prevItem = state.history[index + 1];
+              const diffNote = prevItem
+                ? prevItem.mbti === item.mbti
+                  ? "Өмнөхтэй ижил төрөл"
+                  : `Өмнөх: ${prevItem.mbti}`
+                : "Анхны тэмдэглэгдсэн оролдлого";
+
+              return `
+                <button
+                  type="button"
+                  onclick="viewHistoryRecord('${item.id}')"
+                  class="w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isSelected
+                      ? "bg-blue-50/70 border-blue-900/60"
+                      : "bg-[#F8F6F1]/70 border-slate-200/85 hover:bg-white hover:border-slate-300"
+                  }"
+                >
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider">
+                        ${item.mbti}
+                      </span>
+                      <span class="text-sm font-bold text-slate-900">
+                        ${item.title}
+                      </span>
+                      ${
+                        index === 0
+                          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900">Сүүлийнх</span>`
+                          : ""
+                      }
+                    </div>
+                    <div class="text-xs text-slate-600">
+                      ${item.compactSplit || ""} • <span class="text-slate-500">${diffNote}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 text-xs text-slate-500">
+                    <span>${formatMongolianDate(item.createdAt)}</span>
+                    <span class="font-semibold text-blue-900">${isSelected ? "Үзэж буй" : "Харах →"}</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultScreen() {
+      const {
+        record,
+        profile,
+        axes,
+        confidenceLevel,
+        confidenceBadgeClass,
+        confidenceNote,
+        isHistorical
+      } = getActiveResultData();
+
+      return `
+        <section class="animate-fade-up space-y-6">
+          <div class="bg-white rounded-3xl border border-slate-200/90 shadow-studio p-6 sm:p-10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold ${confidenceBadgeClass}">
+                ${confidenceLevel}
+              </span>
+              <span class="text-xs font-medium text-slate-500">
+                ${isHistorical ? "Өмнөх оролдлогын үр дүн" : "8 сценари дээрх шинжилгээ"} • ${formatMongolianDate(record.createdAt)}
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-5">
+              <div class="inline-flex items-center justify-center px-5 py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-2xl sm:text-3xl tracking-widest self-start">
+                ${profile.code}
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-500 mb-0.5">${profile.tagline}</div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                  ${profile.title}
+                </h1>
+              </div>
+            </div>
+
+            <p class="text-slate-700 text-sm sm:text-base md:text-lg leading-relaxed mb-5">
+              ${profile.summary}
+            </p>
+
+            <!-- Тэмдэглэл -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#F8F6F1] border border-slate-200/85 mb-8">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Хэмжүүрийн шинжилгээний тэмдэглэл (8 асуулт)
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                ${confidenceNote}
+              </p>
+            </div>
+
+            <!-- 4 Хэмжүүрийн үзүүлэлт -->
+            <div class="mb-8">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3.5">
+                4 Хэмжүүрийн Хуваарилалт
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${renderAxisCard(axes.EI)}
+                ${renderAxisCard(axes.SN)}
+                ${renderAxisCard(axes.TF)}
+                ${renderAxisCard(axes.JP)}
+              </div>
+            </div>
+
+            <!-- Давуу тал & Сорилт -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+              <div class="p-5 sm:p-6 rounded-2xl bg-teal-50/50 border border-teal-200/75">
+                <h3 class="text-base font-bold text-teal-950 mb-3">Давуу тал</h3>
+                <ul class="space-y-2 text-sm text-slate-700 leading-relaxed">
+                  ${profile.strengths.map((s) => `
+                    <li class="flex items-start gap-2.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-teal-700 mt-2 shrink-0"></span>
+                      <span>${s}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+
+              <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/55 border border-amber-200/80">
+                <h3 class="text-base font-bold text-amber-950 mb-3">Сорилт / Анхаарах зүйл</h3>
+                <ul class="space-y-2 text-sm text-slate-700 leading-relaxed">
+                  ${profile.blindSpots.map((b) => `
+                    <li class="flex items-start gap-2.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-700 mt-2 shrink-0"></span>
+                      <span>${b}</span>
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Хорших баг & Хэрэгжих зөвлөмж -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+              <div class="p-5 rounded-2xl bg-blue-50/55 border border-blue-200/75">
+                <h3 class="text-sm font-bold text-blue-950 mb-1.5">Хамгийн сайн хорших баг / хамтрагч</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${profile.synergy}</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-[#F8F6F1] border border-slate-200/85">
+                <h3 class="text-sm font-bold text-slate-900 mb-1.5">Хэлэлцүүлэг ба практик зөвлөмж</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${profile.tip}</p>
+              </div>
+            </div>
+
+            <!-- Үйлдлийн товчнууд -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-2">
+              <button
+                type="button"
+                onclick="startGame()"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-950 text-white font-semibold text-sm sm:text-base shadow-sm transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Дараагийн хүн тоглох</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="copySummary()"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm sm:text-base border border-slate-300 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Үр дүн хуулах</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="downloadStandaloneHtml()"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-950 font-semibold text-sm sm:text-base border border-blue-200/90 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                <span>HTML файл татах</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="goToStart()"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-transparent hover:bg-slate-100 text-slate-600 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span>Эхлэл рүү</span>
+              </button>
+            </div>
+          </div>
+
+          ${renderHistoryComparisonOnResult(record.id)}
+        </section>
+      `;
+    }
+
+    function render() {
+      try {
+        const root = document.getElementById("app-root");
+        if (!root) return;
+        updateHeaderBadge();
+
+        if (state.screen === "start") {
+          root.innerHTML = renderStartScreen();
+        } else if (state.screen === "game") {
+          root.innerHTML = renderGameScreen();
+        } else if (state.screen === "result") {
+          root.innerHTML = renderResultScreen();
+        }
+      } catch (err) {
+        console.error("Render error:", err);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      render();
+    });
+  </script>
+
+</body></html>
